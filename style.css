@@ -217,8 +217,8 @@ h1 span {
     position: absolute;
     right: 27px;
     top: 62px;
-    font-size: 175px;
-    line-height: 1;
+    width: 175px;
+    height: 175px;
     color: #92a8d1;
     transform: rotate(10deg)
 }
