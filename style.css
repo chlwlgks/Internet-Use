@@ -1560,3 +1560,58 @@ dialog h3 {
 }
 
 #order-result.fading { opacity: 0; }
+
+/* Keep a brief visual transition when large movements are reduced. */
+@media (prefers-reduced-motion: reduce) {
+    .dom-controls button,
+    #target {
+        transition: color 180ms ease, background-color 180ms ease !important;
+    }
+
+    .dom-preview {
+        grid-template-rows: 1fr;
+        transition: opacity 180ms ease !important;
+    }
+
+    .dom-preview[inert] {
+        transform: none;
+        grid-template-rows: 0fr;
+        transition: opacity 180ms ease, grid-template-rows 0s 180ms !important;
+    }
+}
+
+.car-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.car-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    background: #e8edf6;
+    border-radius: 4px;
+    touch-action: manipulation;
+}
+
+.dom-controls { flex-wrap: wrap; }
+
+@media (max-width: 1024px) {
+    header, .wrap { width: calc(100% - 48px); }
+    .hero-layout, .about { gap: 28px; }
+}
+
+@media (max-width: 720px) {
+    header, .wrap { width: calc(100% - 32px); }
+    header { flex-wrap: wrap; gap: 0 20px; }
+    nav { flex-wrap: wrap; gap: 0 16px; }
+    .hero-layout, .about, .contact-page, .project-grid, .tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tool-card, dialog { padding: 24px; }
+    .meet-copy { top: 24px; }
+    .calendar-art { width: min(76%, 330px); right: 6%; top: 126px; }
+    #pizza-order fieldset { min-width: 0; padding: 10px; }
+    .menu-row { gap: 8px; }
+    .menu-row label:last-child { flex-shrink: 0; }
+}

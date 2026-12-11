@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
     <meta name="theme-color" content="#92a8d1">
     <title>스마트 피자 주문서 | 최지한</title>
@@ -133,11 +134,11 @@
                 const t = Math.max(0, (now - spark.start) / spark.duration);
                 if (t >= 1) continue;
                 sparks[active++] = spark;
-                const spread = 1 - (1 - t) ** 3;
+                const spread = spark.still ? 1 : 1 - (1 - t) ** 3;
                 const x = width * (0.5 + spark.dx * spread);
-                const y = height * (0.5 + spark.dy * spread + 0.13 * t * t);
+                const y = height * (0.5 + spark.dy * spread + (spark.still ? 0 : 0.13 * t * t));
                 const size = spark.size * (0.65 + 0.35 * spread);
-                const angle = spark.spin * t;
+                const angle = spark.still ? 0 : spark.spin * t;
                 const cos = Math.cos(angle);
                 const sin = Math.sin(angle);
                 context.setTransform(cos, sin, -sin, cos, x, y);
@@ -145,7 +146,7 @@
                 context.drawImage(spark.sprite, -size / 2, -size / 2, size, size);
             }
             sparks.length = active;
-            context.resetTransform();
+            context.setTransform(1, 0, 0, 1, 0, 0);
             frame = active ? requestAnimationFrame(drawFireworks) : 0;
             if (!active) burst.hidden = true;
         }
@@ -162,17 +163,18 @@
                     result.classList.add("fading");
                 }
             }, 2400);
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
             const start = performance.now();
-            const count = 55;
+            const count = still ? 14 : 55;
             for (let i = 0; i < count; i++) {
                 const angle = (i + Math.random() * 0.6) * 2 * Math.PI / count;
                 const reach = 0.23 + Math.random() * 0.30;
                 sparks.push({
                     sprite: sprites[i % sprites.length],
+                    still,
                     start,
-                    duration: 1450 + Math.random() * 600,
+                    duration: still ? 1200 : 1450 + Math.random() * 600,
                     dx: Math.cos(angle) * reach,
                     dy: Math.sin(angle) * reach,
                     spin: Math.random() * 5 - 2.5,

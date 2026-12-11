@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
     <meta name="theme-color" content="#92a8d1">
     <title>키보드 자동차 | 최지한</title>
@@ -20,8 +21,14 @@
         <section class="section wrap">
             <a href="projects.html#week14">← 14주차 실습</a>
             <h1 class="page-title">키보드 자동차</h1>
-            <p class="tool-description">방향키(←, ↑, →, ↓)로 자동차를 움직이세요.</p>
+            <p class="tool-description">키보드나 화면의 방향 버튼으로 자동차를 움직이세요.</p>
             <div id="track"><div id="car">Car</div></div>
+            <div class="car-controls" aria-label="자동차 이동" role="group">
+                <button type="button" data-key="ArrowLeft" aria-label="왼쪽">←</button>
+                <button type="button" data-key="ArrowUp" aria-label="위">↑</button>
+                <button type="button" data-key="ArrowDown" aria-label="아래">↓</button>
+                <button type="button" data-key="ArrowRight" aria-label="오른쪽">→</button>
+            </div>
             <p id="info">현재 좌표 (x, y) = (100, 100)</p>
         </section>
     </main>
@@ -42,17 +49,24 @@
             info.textContent = "현재 좌표 (x, y) = (" + x + ", " + y + ")";
         }
 
-        window.addEventListener("keydown", function (event) {
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-            switch (event.key) {
+        function move(key) {
+            switch (key) {
                 case "ArrowLeft": x -= step; break;
                 case "ArrowUp": y -= step; break;
                 case "ArrowRight": x += step; break;
                 case "ArrowDown": y += step; break;
                 default: return;
             }
-            event.preventDefault();
             draw();
+            return true;
+        }
+
+        window.addEventListener("keydown", function (event) {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (move(event.key)) event.preventDefault();
+        });
+        document.querySelectorAll(".car-controls button").forEach(button => {
+            button.addEventListener("click", () => move(button.dataset.key));
         });
         window.addEventListener("resize", draw);
         draw();
