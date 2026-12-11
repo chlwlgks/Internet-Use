@@ -1240,6 +1240,7 @@ dialog h3 {
 }
 
 .tool-card input,
+#comment-input,
 .tool-card textarea {
     width: 100%;
     padding: 12px 14px;
@@ -1255,6 +1256,7 @@ dialog h3 {
     min-height: 104px;
 }
 
+#comment-input:focus-visible,
 .tool-card input:focus-visible,
 .tool-card textarea:focus-visible {
     outline: 3px solid #5975a6;
@@ -1355,3 +1357,206 @@ dialog h3 {
     background: #e6efe9;
     border-radius: 3px;
 }
+
+.dom-preview {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+
+.dom-preview[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+.dom-preview-clip {
+    overflow: hidden;
+    min-height: 0;
+}
+
+#target {
+    padding: 20px;
+    margin: 24px 0 0;
+    border: 1px solid var(--line);
+    font-size: 20px;
+    font-weight: bold;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dom-preview {
+        --settle: cubic-bezier(.22, 1, .36, 1);
+        transition: grid-template-rows 420ms var(--settle), opacity 280ms ease,
+            transform 420ms var(--settle);
+    }
+
+    #target {
+        transition: font-size 380ms var(--settle), color 300ms ease-in-out,
+            background-color 300ms ease-in-out;
+    }
+
+    .dom-controls button {
+        transition: background-color 220ms ease, color 220ms ease;
+    }
+}
+
+.dom-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.dom-controls button[aria-pressed="true"] {
+    background: var(--blue);
+    color: var(--ink);
+}
+
+#comment-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+}
+
+#comment-form label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+}
+
+#commentList li {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+
+#commentList li > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+#commentList li[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #commentList button {
+        transition: background-color 180ms ease-out;
+    }
+
+    #commentList li {
+        transition: grid-template-rows 360ms cubic-bezier(.22, 1, .36, 1),
+            opacity 250ms ease, transform 360ms ease-out;
+    }
+
+    @starting-style {
+        #commentList li {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+}
+
+#commentList {
+    list-style: none;
+    padding: 0;
+}
+
+#commentList button {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--paper);
+    text-align: left;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line);
+}
+
+#commentList button:hover,
+#commentList button:focus-visible {
+    background-color: color-mix(in srgb, var(--blue) 18%, var(--paper));
+}
+
+#commentList button:focus-visible {
+    outline-offset: -3px;
+}
+
+#week13 .button {
+    align-self: flex-start;
+}
+
+#week14 .button {
+    align-self: flex-start;
+}
+
+#pizza-order {
+    display: grid;
+    gap: 12px;
+    max-width: 580px;
+    margin-top: 28px;
+}
+
+#pizza-order fieldset, #track {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+#pizza-order fieldset { padding: 12px 20px; }
+#pizza-order legend { font-weight: bold; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.menu-qty, #addr { padding: 8px; font: inherit; border: 1px solid #bcc5d3; border-radius: 4px; }
+.menu-qty { width: 5em; }
+
+#track {
+    position: relative;
+    height: clamp(200px, 42vh, 420px);
+    overflow: hidden;
+}
+
+#car {
+    position: absolute;
+    width: 80px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: var(--blue);
+    color: var(--ink);
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #car {
+        transition: left 100ms ease-out, top 100ms ease-out;
+    }
+}
+
+#info { font-variant-numeric: tabular-nums; }
+
+#pizza-burst {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+
+#order-result:not(:empty) {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    display: grid;
+    place-items: center;
+    background: rgb(255 255 255 / 90%);
+    color: var(--ink);
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 700;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #order-result:not(:empty) { transition: opacity 360ms ease-out; }
+}
+
+#order-result.fading { opacity: 0; }

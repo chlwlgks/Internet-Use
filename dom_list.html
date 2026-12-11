@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
+    <meta name="theme-color" content="#92a8d1">
+    <title>댓글 추가·삭제 | 최지한</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-projects">
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header><a class="logo" href="index.html" aria-label="최지한 홈">jihan<span> *</span></a>
+        <nav id="navigation" aria-label="주 메뉴"><a href="index.html">홈</a><a href="about.html">소개</a><a
+                href="projects.html" aria-current="location">프로젝트</a><a href="notes.html">활동 기록</a><a
+                href="contact.html">연락처</a></nav>
+    </header>
+    <main id="main">
+        <section class="section wrap">
+            <a href="projects.html#week13">← 13주차 실습</a>
+            <h1 class="page-title">댓글 추가·삭제</h1>
+            <p class="tool-description">삭제하려는 댓글을 클릭하세요.</p>
+            <form id="comment-form">
+                <label for="comment-input">댓글 내용</label>
+                <input id="comment-input" type="text" required>
+                <button class="button dark" type="submit">댓글 추가하기</button>
+            </form>
+            <ul id="commentList"></ul>
+        </section>
+    </main>
+    <footer class="wrap"><a class="logo" href="index.html">jihan<span> *</span></a><span>© 2026 최지한</span></footer>
+    <script>
+        const form = document.getElementById("comment-form");
+        const input = document.getElementById("comment-input");
+        const list = document.getElementById("commentList");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const comment = input.value.trim();
+            if (!comment) {
+                input.value = "";
+                input.reportValidity();
+                return;
+            }
+
+            const item = document.createElement("li");
+            const clip = document.createElement("div");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = comment;
+            button.setAttribute("aria-label", comment + " 삭제");
+            clip.appendChild(button);
+            item.appendChild(clip);
+            list.appendChild(item);
+            input.value = "";
+            input.focus();
+
+            button.addEventListener("click", async function () {
+                if (item.contains(document.activeElement)) input.focus();
+                item.inert = true;
+                await Promise.allSettled(item.getAnimations().map(animation => animation.finished));
+                list.removeChild(item);
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
+    <meta name="theme-color" content="#92a8d1">
+    <title>스마트 피자 주문서 | 최지한</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-projects">
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header><a class="logo" href="index.html" aria-label="최지한 홈">jihan<span> *</span></a>
+        <nav id="navigation" aria-label="주 메뉴"><a href="index.html">홈</a><a href="about.html">소개</a><a
+                href="projects.html" aria-current="location">프로젝트</a><a href="notes.html">활동 기록</a><a
+                href="contact.html">연락처</a></nav>
+    </header>
+    <main id="main">
+        <section class="section wrap">
+            <a href="projects.html#week14">← 14주차 실습</a>
+            <h1 class="page-title">스마트 피자 주문서</h1>
+            <form id="pizza-order">
+                <fieldset>
+                    <legend>메뉴 선택</legend>
+                    <div class="menu-row">
+                        <label><input type="checkbox" class="menu-check" value="15000"> 콤비네이션 피자 (15,000원)</label>
+                        <label><input type="number" class="menu-qty" min="1" value="1" aria-label="콤비네이션 피자 수량"> 개</label>
+                    </div>
+                    <div class="menu-row">
+                        <label><input type="checkbox" class="menu-check" value="12000"> 페퍼로니 피자 (12,000원)</label>
+                        <label><input type="number" class="menu-qty" min="1" value="1" aria-label="페퍼로니 피자 수량"> 개</label>
+                    </div>
+                    <div class="menu-row">
+                        <label><input type="checkbox" class="menu-check" value="2000"> 치즈 토핑 추가 (2,000원)</label>
+                        <label><input type="number" class="menu-qty" min="1" value="1" aria-label="치즈 토핑 추가 수량"> 개</label>
+                    </div>
+                    <div class="menu-row">
+                        <label><input type="checkbox" class="menu-check" value="1500"> 콜라 1.25L (1,500원)</label>
+                        <label><input type="number" class="menu-qty" min="1" value="1" aria-label="콜라 1.25L 수량"> 개</label>
+                    </div>
+                </fieldset>
+                <label for="addr">배달 주소</label>
+                <input type="text" id="addr" autocomplete="street-address" placeholder="주소를 입력하세요" aria-describedby="addr-error">
+                <small id="addr-error" hidden>배달 받으실 주소를 입력해 주세요.</small>
+                <p>주문 합계 <strong><output id="total">0</output>원</strong></p>
+                <div>
+                    <button class="button dark" type="submit">주문하기</button>
+                    <button class="button" type="reset">초기화</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <footer class="wrap"><a class="logo" href="index.html">jihan<span> *</span></a><span>© 2026 최지한</span></footer>
+    <canvas id="pizza-burst" aria-hidden="true" hidden></canvas>
+    <div id="order-result" role="status" aria-atomic="true"></div>
+    <script>
+        const form = document.getElementById("pizza-order");
+        const addr = document.getElementById("addr");
+        const total = document.getElementById("total");
+        const checks = form.querySelectorAll(".menu-check");
+        const qtys = form.querySelectorAll(".menu-qty");
+
+        function recalc() {
+            let sum = 0;
+            let valid = true;
+            for (let i = 0; i < checks.length; i++) {
+                const qty = qtys[i];
+                qty.disabled = !checks[i].checked;
+                qty.required = checks[i].checked;
+                qty.setCustomValidity("");
+                if (qty.disabled) continue;
+                if (!qty.validity.valid) {
+                    valid = false;
+                    continue;
+                }
+                sum += Number(checks[i].value) * qty.valueAsNumber;
+                if (!Number.isSafeInteger(sum)) {
+                    qty.setCustomValidity("합계가 너무 큽니다. 수량을 줄여 주세요.");
+                    valid = false;
+                }
+            }
+            total.value = valid ? sum.toLocaleString("ko-KR") : "—";
+            return sum;
+        }
+
+        const addressError = document.getElementById("addr-error");
+
+        function showAddressError(show) {
+            addressError.hidden = !show;
+            addr.setAttribute("aria-invalid", String(show));
+        }
+
+        const burst = document.getElementById("pizza-burst");
+        const result = document.getElementById("order-result");
+        const context = burst.getContext("2d");
+        const sparks = [];
+        const sprites = ["🎉", "🌟", "🎊", "🪩", "🥳"].map(emoji => {
+            const tile = document.createElement("canvas");
+            tile.width = tile.height = 64;
+            const brush = tile.getContext("2d");
+            brush.font = "48px sans-serif";
+            brush.textAlign = "center";
+            brush.textBaseline = "middle";
+            brush.fillText(emoji, 32, 32);
+            return tile;
+        });
+        let receiptTimer;
+        let frame = 0;
+
+        function clearReceipt() {
+            clearTimeout(receiptTimer);
+            result.textContent = "";
+            result.classList.remove("fading");
+        }
+
+        result.addEventListener("transitionend", function (event) {
+            if (event.propertyName === "opacity" && result.classList.contains("fading")) {
+                clearReceipt();
+            }
+        });
+
+        function drawFireworks(now) {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            if (burst.width !== width || burst.height !== height) {
+                burst.width = width;
+                burst.height = height;
+            }
+            context.clearRect(0, 0, width, height);
+            let active = 0;
+            for (const spark of sparks) {
+                const t = Math.max(0, (now - spark.start) / spark.duration);
+                if (t >= 1) continue;
+                sparks[active++] = spark;
+                const spread = 1 - (1 - t) ** 3;
+                const x = width * (0.5 + spark.dx * spread);
+                const y = height * (0.5 + spark.dy * spread + 0.13 * t * t);
+                const size = spark.size * (0.65 + 0.35 * spread);
+                const angle = spark.spin * t;
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                context.setTransform(cos, sin, -sin, cos, x, y);
+                context.globalAlpha = Math.min(1, (1 - t) * 3);
+                context.drawImage(spark.sprite, -size / 2, -size / 2, size, size);
+            }
+            sparks.length = active;
+            context.resetTransform();
+            frame = active ? requestAnimationFrame(drawFireworks) : 0;
+            if (!active) burst.hidden = true;
+        }
+
+        function celebrateOrder() {
+            const message = "주문 완료 · " + total.value + "원";
+            if (result.textContent !== message) result.textContent = message;
+            clearTimeout(receiptTimer);
+            result.classList.remove("fading");
+            receiptTimer = setTimeout(function () {
+                if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                    clearReceipt();
+                } else {
+                    result.classList.add("fading");
+                }
+            }, 2400);
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const start = performance.now();
+            const count = 55;
+            for (let i = 0; i < count; i++) {
+                const angle = (i + Math.random() * 0.6) * 2 * Math.PI / count;
+                const reach = 0.23 + Math.random() * 0.30;
+                sparks.push({
+                    sprite: sprites[i % sprites.length],
+                    start,
+                    duration: 1450 + Math.random() * 600,
+                    dx: Math.cos(angle) * reach,
+                    dy: Math.sin(angle) * reach,
+                    spin: Math.random() * 5 - 2.5,
+                    size: 30 + Math.random() * 36
+                });
+            }
+            burst.hidden = false;
+            if (!frame) frame = requestAnimationFrame(drawFireworks);
+        }
+
+        form.addEventListener("input", function () {
+            clearReceipt();
+            recalc();
+        });
+        form.addEventListener("change", recalc);
+        addr.addEventListener("blur", function () {
+            showAddressError(!addr.value.trim());
+        });
+        addr.addEventListener("input", function () {
+            if (addr.value.trim()) showAddressError(false);
+        });
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const sum = recalc();
+            if (!form.reportValidity()) return;
+            if (!sum) {
+                alert("메뉴와 수량을 선택해 주세요.");
+                checks[0].focus();
+            } else if (!addr.value.trim()) {
+                showAddressError(true);
+                addr.focus();
+            } else {
+                celebrateOrder();
+            }
+        });
+        form.addEventListener("reset", function () {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            sparks.length = 0;
+            context.clearRect(0, 0, burst.width, burst.height);
+            burst.hidden = true;
+            clearReceipt();
+            showAddressError(false);
+            setTimeout(recalc, 0);
+        });
+        window.addEventListener("pageshow", recalc);
+        recalc();
+    </script>
+</body>
+</html>

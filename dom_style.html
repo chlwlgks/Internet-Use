@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
+    <meta name="theme-color" content="#92a8d1">
+    <title>DOM 스타일 변환기 | 최지한</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        function toggleStyle(button, property, value) {
+            const enabled = button.getAttribute("aria-pressed") === "false";
+            const target = document.getElementById("target");
+            if (property === "display") {
+                document.getElementById("preview").inert = enabled;
+            } else {
+                target.style[property] = enabled ? value : "";
+            }
+            button.setAttribute("aria-pressed", String(enabled));
+            button.querySelector("span").textContent = enabled ? "켜짐" : "꺼짐";
+        }
+    </script>
+</head>
+
+<body class="page-projects">
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header><a class="logo" href="index.html" aria-label="최지한 홈">jihan<span> *</span></a>
+        <nav id="navigation" aria-label="주 메뉴"><a href="index.html">홈</a><a href="about.html">소개</a><a
+                href="projects.html" aria-current="location">프로젝트</a><a href="notes.html">활동 기록</a><a
+                href="contact.html">연락처</a></nav>
+    </header>
+    <main id="main">
+        <section class="section wrap">
+            <a href="projects.html#week13">← 13주차 실습</a>
+            <h1 class="page-title">DOM 스타일 변환기</h1>
+            <div class="dom-preview" id="preview">
+                <div class="dom-preview-clip">
+                    <p id="target">이 문장의 스타일을 바꿔보세요!</p>
+                </div>
+            </div>
+            <div class="dom-controls" role="group" aria-label="문장 스타일">
+                <button class="button dark" type="button" aria-pressed="false" aria-controls="target"
+                    onclick="toggleStyle(this, 'color', 'red')">빨간 글자 <span aria-hidden="true">꺼짐</span></button>
+                <button class="button dark" type="button" aria-pressed="false" aria-controls="target"
+                    onclick="toggleStyle(this, 'fontSize', '32px')">크게 보기 <span aria-hidden="true">꺼짐</span></button>
+                <button class="button dark" type="button" aria-pressed="false" aria-controls="target"
+                    onclick="toggleStyle(this, 'backgroundColor', 'yellow')">노란 배경 <span aria-hidden="true">꺼짐</span></button>
+                <button class="button dark" type="button" aria-pressed="false" aria-controls="target"
+                    onclick="toggleStyle(this, 'display', 'none')">문장 숨기기 <span aria-hidden="true">꺼짐</span></button>
+            </div>
+        </section>
+    </main>
+    <footer class="wrap"><a class="logo" href="index.html">jihan<span> *</span></a><span>© 2026 최지한</span></footer>
+</body>
+</html>
