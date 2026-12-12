@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#92a8d1">
     <title>스마트 피자 주문서 | 최지한</title>
     <link rel="stylesheet" href="style.css">
+    <script src="practice-submit.js" defer></script>
 </head>
 
 <body class="page-projects">
@@ -196,6 +197,14 @@
         addr.addEventListener("input", function () {
             if (addr.value.trim()) showAddressError(false);
         });
+        const orderButton = form.querySelector('button[type="submit"]');
+        form.addEventListener("pointerdown", function (event) {
+            // 클릭 전에 입력창이 포커스를 잃으면 오류 문구나 키보드 때문에 버튼이 이동할 수 있다.
+            if (event.button === 0 && event.target.closest('button[type="reset"]') &&
+                document.activeElement.matches("#addr, .menu-qty")) {
+                event.preventDefault();
+            }
+        });
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             const sum = recalc();
@@ -207,10 +216,12 @@
                 showAddressError(true);
                 addr.focus();
             } else {
+                orderButton.focus({ preventScroll: true });
                 celebrateOrder();
             }
         });
         form.addEventListener("reset", function () {
+            form.querySelector('button[type="reset"]').focus({ preventScroll: true });
             cancelAnimationFrame(frame);
             frame = 0;
             sparks.length = 0;

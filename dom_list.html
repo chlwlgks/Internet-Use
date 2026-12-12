@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#92a8d1">
     <title>댓글 추가·삭제 | 최지한</title>
     <link rel="stylesheet" href="style.css">
+    <script src="practice-submit.js" defer></script>
 </head>
 
 <body class="page-projects">
@@ -19,7 +20,7 @@
     </header>
     <main id="main">
         <section class="section wrap">
-            <a href="projects.html#week13">← 13주차 실습</a>
+            <a href="projects.html">← 프로젝트 목록</a>
             <h1 class="page-title">댓글 추가·삭제</h1>
             <p class="tool-description">삭제하려는 댓글을 클릭하세요.</p>
             <form id="comment-form">
@@ -35,7 +36,6 @@
         const form = document.getElementById("comment-form");
         const input = document.getElementById("comment-input");
         const list = document.getElementById("commentList");
-
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             const comment = input.value.trim();

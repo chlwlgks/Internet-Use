@@ -73,36 +73,20 @@ dialog.addEventListener('click', event => { const rect = dialog.getBoundingClien
 const ddayForm = document.querySelector('#dday-form');
 if (ddayForm) {
   const input = document.querySelector('#target-date');
-  input.addEventListener('input', () => input.setCustomValidity(''));
+  const result = document.querySelector('#dday-value');
+  const description = document.querySelector('#dday-description');
+  input.addEventListener('input', () => {
+    result.textContent = 'D-?';
+    description.textContent = input.value ? '날짜 계산하기를 눌러 주세요.' : '목표 날짜를 선택해 주세요.';
+  });
   ddayForm.addEventListener('submit', event => {
     event.preventDefault();
 
-    // 1. 오늘 날짜 객체 생성
-    let now = new Date();
-
-    // 2. prompt() 대신 화면의 날짜 입력란에서 연, 월, 일을 가져옵니다.
-    let dateParts = input.value.split('-');
-    let year = Number(dateParts[0]);
-    let month = Number(dateParts[1]);
-    let day = Number(dateParts[2]);
-
-    // 3. 목표 날짜 객체 생성 (월은 0부터 시작)
-    let targetDate = new Date(year, month - 1, day);
-    // Date 생성자가 1~99년을 1901~1999년으로 해석하는 동작을 보정합니다.
-    targetDate.setFullYear(year);
-    if (!year || targetDate.getFullYear() !== year ||
-        targetDate.getMonth() !== month - 1 || targetDate.getDate() !== day) {
-      input.setCustomValidity('올바른 날짜를 입력해 주세요.');
-      input.reportValidity();
-      return;
-    }
-
-    // 시각과 서머타임 때문에 날짜 차이가 달라지지 않도록
-    // 두 날짜의 연·월·일을 UTC 자정으로 맞춥니다.
-    now.setUTCFullYear(now.getFullYear(), now.getMonth(), now.getDate());
-    now.setUTCHours(0, 0, 0, 0);
-    targetDate.setUTCFullYear(year, month - 1, day);
-    targetDate.setUTCHours(0, 0, 0, 0);
+    // 오늘의 현지 연·월·일과 입력한 날짜를 모두 UTC 자정으로 비교한다.
+    const today = new Date();
+    const now = new Date(0);
+    now.setUTCFullYear(today.getFullYear(), today.getMonth(), today.getDate());
+    const targetDate = input.valueAsDate;
 
     // 4. 날짜 차이 계산 (밀리초 단위)
     let diffMs = targetDate.getTime() - now.getTime();
@@ -111,8 +95,6 @@ if (ddayForm) {
     let diffDay = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
     // 6. document.write() 대신 기존 결과 영역의 글자를 바꿉니다.
-    const result = document.querySelector('#dday-value');
-    const description = document.querySelector('#dday-description');
     if (diffDay === 0) {
       result.textContent = 'D-Day';
       description.textContent = input.value + ' · D-Day 입니다!';
@@ -131,7 +113,13 @@ const randomForm = document.querySelector('#random-form');
 if (randomForm) {
   const input = document.querySelector('#random-items');
   let drawCount = 0;
-  input.addEventListener('input', () => input.setCustomValidity(''));
+  const result = document.querySelector('#random-value');
+  const description = document.querySelector('#random-description');
+  input.addEventListener('input', () => {
+    input.setCustomValidity('');
+    result.textContent = '뽑기 결과';
+    description.textContent = '';
+  });
   randomForm.addEventListener('submit', event => {
     event.preventDefault();
 
@@ -162,9 +150,9 @@ if (randomForm) {
     let choice = items[index].trim();
 
     // 4. document.write() 대신 결과 영역에 텍스트로 출력합니다.
-    document.querySelector('#random-value').textContent = choice;
+    result.textContent = choice;
     drawCount += 1;
-    document.querySelector('#random-description').textContent = drawCount +
+    description.textContent = drawCount +
       '번째 뽑기 · ' + items.length + '개 중 선택했습니다. 다시 뽑으면 같은 항목이 나올 수도 있어요.';
   });
 }
