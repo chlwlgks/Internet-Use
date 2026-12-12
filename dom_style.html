@@ -8,7 +8,40 @@
     <meta name="theme-color" content="#92a8d1">
     <title>DOM 스타일 변환기 | 최지한</title>
     <link rel="stylesheet" href="style.css">
+    <script src="focus.js" defer></script>
     <script>
+        function updateCode(rules) {
+            const output = document.getElementById("css-output");
+            const lines = rules.length ? ["#target {", ...rules, "}"] : ["/* 적용된 스타일이 없습니다. */"];
+            const previous = Array.from(output.children);
+
+            // 유지되는 줄은 그대로 두고, 바뀐 줄만 펼치거나 접습니다.
+            for (const row of previous) {
+                if (lines.includes(row.textContent.trimEnd()) || row.inert) continue;
+                row.inert = true;
+                Promise.allSettled(row.getAnimations().map(animation => animation.finished)).then(() => {
+                    if (row.inert) row.remove();
+                });
+            }
+
+            let next = null;
+            for (let i = lines.length - 1; i >= 0; i--) {
+                const text = lines[i] + (i === lines.length - 1 ? "" : "\n");
+                let row = previous.find(element => element.textContent === text);
+                if (!row) {
+                    row = document.createElement("span");
+                    const content = document.createElement("span");
+                    content.textContent = text;
+                    row.appendChild(content);
+                    output.insertBefore(row, next);
+                } else if (row.inert) {
+                    row.inert = false;
+                    output.insertBefore(row, next);
+                }
+                next = row;
+            }
+        }
+
         function toggleStyle(button, property, value) {
             const enabled = button.getAttribute("aria-pressed") === "false";
             const target = document.getElementById("target");
@@ -17,6 +50,12 @@
             } else {
                 target.style[property] = enabled ? value : "";
             }
+            const rules = Array.from(target.style, name =>
+                "  " + name + ": " + target.style.getPropertyValue(name) + ";");
+            // 미리보기에서는 숨김 효과를 위해 바깥 영역을 접습니다.
+            if (document.getElementById("preview").inert) rules.push("  display: none;");
+            updateCode(rules);
+
             button.setAttribute("aria-pressed", String(enabled));
             button.querySelector("span").textContent = enabled ? "켜짐" : "꺼짐";
         }
@@ -48,6 +87,10 @@
                     onclick="toggleStyle(this, 'backgroundColor', 'yellow')">노란 배경 <span aria-hidden="true">꺼짐</span></button>
                 <button class="button dark" type="button" aria-pressed="false" aria-controls="target"
                     onclick="toggleStyle(this, 'display', 'none')">문장 숨기기 <span aria-hidden="true">꺼짐</span></button>
+            </div>
+            <div class="css-panel">
+                <strong>적용한 CSS</strong>
+                <pre aria-live="polite"><code id="css-output"><span><span>/* 적용된 스타일이 없습니다. */</span></span></code></pre>
             </div>
         </section>
     </main>

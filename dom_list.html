@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="광운대학교 소프트웨어학부 최지한의 포트폴리오. 일상의 문제를 코드로 풀고, 사진과 글로 시선을 기록합니다.">
     <meta name="theme-color" content="#92a8d1">
-    <title>댓글 추가·삭제 | 최지한</title>
+    <title>댓글 추가·수정·삭제 | 최지한</title>
     <link rel="stylesheet" href="style.css">
+    <script src="focus.js" defer></script>
     <script src="practice-submit.js" defer></script>
 </head>
 
@@ -21,8 +22,8 @@
     <main id="main">
         <section class="section wrap">
             <a href="projects.html">← 프로젝트 목록</a>
-            <h1 class="page-title">댓글 추가·삭제</h1>
-            <p class="tool-description">삭제하려는 댓글을 클릭하세요.</p>
+            <h1 class="page-title">댓글 추가·수정·삭제</h1>
+            <p class="tool-description">댓글 내용을 클릭하면 삭제됩니다.</p>
             <form id="comment-form">
                 <label for="comment-input">댓글 내용</label>
                 <input id="comment-input" type="text" required>
@@ -36,6 +37,7 @@
         const form = document.getElementById("comment-form");
         const input = document.getElementById("comment-input");
         const list = document.getElementById("commentList");
+
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             const comment = input.value.trim();
@@ -49,20 +51,68 @@
             const clip = document.createElement("div");
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = comment;
-            button.setAttribute("aria-label", comment + " 삭제");
-            clip.appendChild(button);
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "edit";
+            edit.textContent = "수정";
+
+            function showComment(text) {
+                button.textContent = text;
+                button.setAttribute("aria-label", text + " 삭제");
+                edit.setAttribute("aria-label", text + " 수정");
+                clip.replaceChildren(button, edit);
+            }
+
+            showComment(comment);
             item.appendChild(clip);
             list.appendChild(item);
             input.value = "";
             input.focus();
 
+            edit.addEventListener("click", function () {
+                const editor = document.createElement("form");
+                const field = document.createElement("input");
+                field.type = "text";
+                field.required = true;
+                field.value = button.textContent;
+                field.setAttribute("aria-label", "댓글 수정");
+                const save = document.createElement("button");
+                save.type = "submit";
+                save.textContent = "저장";
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.textContent = "취소";
+                editor.append(field, save, cancel);
+                clip.replaceChildren(editor);
+                field.focus();
+                field.select();
+
+                editor.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    const text = field.value.trim();
+                    if (!text) {
+                        field.value = "";
+                        field.reportValidity();
+                        return;
+                    }
+                    showComment(text);
+                    edit.focus();
+                });
+                cancel.addEventListener("click", function () {
+                    showComment(button.textContent);
+                    edit.focus();
+                });
+                field.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape" && !event.isComposing) cancel.click();
+                });
+            });
+
             button.addEventListener("click", async function () {
                 if (item.contains(document.activeElement)) input.focus();
                 item.inert = true;
                 await Promise.allSettled(item.getAnimations().map(animation => animation.finished));
-                list.removeChild(item);
-            }, { once: true });
+                item.remove();
+            });
         });
     </script>
 </body>

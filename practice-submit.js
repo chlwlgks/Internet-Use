@@ -1,11 +1,11 @@
 // Safari의 일부 입력기에서는 한 번의 탭이 pointerup → pointerdown 순서로 전달된다.
-const practiceForms = document.querySelectorAll('#comment-form, #dday-form, #random-form, #pizza-order');
-practiceForms.forEach(form => {
-    const button = form.querySelector('button[type="submit"]');
+// 나중에 만들어지는 댓글 수정·저장·취소 버튼도 같은 방식으로 처리합니다.
+const practiceButtons = ':is(#comment-form, #dday-form, #random-form, #pizza-order) button[type="submit"], #commentList .edit, #commentList form button';
+{
     let pressedPointer = null;
-    let pressedOnButton = false;
+    let pressedButton = null;
     let earlyRelease = null;
-    let handledRelease = false;
+    let handledTarget = null;
 
     // macOS Safari에서는 한글 조합을 끝내는 데 첫 클릭이 사용될 수 있다.
     // 버튼으로 마우스를 옮기면 조합만 확정하고 입력 위치는 그대로 유지한다.
@@ -19,12 +19,12 @@ practiceForms.forEach(form => {
                 editedField = field;
             }
         }
-        form.addEventListener('compositionstart', trackHangul);
-        form.addEventListener('keydown', trackHangul);
-        form.addEventListener('input', trackHangul);
+        document.addEventListener('compositionstart', trackHangul);
+        document.addEventListener('keydown', trackHangul);
+        document.addEventListener('input', trackHangul);
         function finishHangul(event) {
             const field = editedField;
-            if (event.pointerType !== 'mouse' || event.buttons || !field ||
+            if (!event.target.closest(practiceButtons) || event.pointerType !== 'mouse' || event.buttons || !field ||
                 field !== document.activeElement) return;
             const value = field.value;
             const start = field.selectionStart;
@@ -35,15 +35,17 @@ practiceForms.forEach(form => {
             if (value === field.value) field.setSelectionRange(start, end, direction);
             editedField = null;
         }
-        button.addEventListener('pointerenter', finishHangul);
-        button.addEventListener('pointermove', finishHangul);
+        document.addEventListener('pointerover', finishHangul);
+        document.addEventListener('pointermove', finishHangul);
     }
 
-    function submit() {
-        handledRelease = true;
+    function activate(button) {
+        // 터치 직후 수정 버튼 자리에 생긴 취소 버튼으로 클릭이 전달될 수 있습니다.
+        handledTarget = button.closest('#commentList li') || button;
         const field = document.activeElement;
-        if (field.form === form && field.matches('input, textarea')) field.blur();
-        form.requestSubmit(button);
+        if (field.matches('input, textarea')) field.blur();
+        if (button.type === 'submit') button.form.requestSubmit(button);
+        else button.click();
     }
 
     document.addEventListener('pointerdown', event => {
@@ -51,40 +53,46 @@ practiceForms.forEach(form => {
         const release = earlyRelease;
         earlyRelease = null;
         pressedPointer = event.pointerId;
-        handledRelease = false;
-        pressedOnButton = button.contains(event.target);
-        if (!pressedOnButton) return;
+        handledTarget = null;
+        pressedButton = event.target.closest(practiceButtons);
+        if (!pressedButton) return;
 
         event.preventDefault();
-        if (release && release.pointerId === event.pointerId &&
+        if (release && pressedButton.contains(release.target) && release.pointerId === event.pointerId &&
             Math.abs(event.timeStamp - release.timeStamp) < 250 &&
             Math.hypot(event.clientX - release.clientX, event.clientY - release.clientY) < 5) {
             pressedPointer = null;
-            submit();
+            activate(pressedButton);
+            pressedButton = null;
         }
     });
 
     document.addEventListener('pointerup', event => {
         if (!event.isPrimary || event.button !== 0) return;
         const startedOnPage = pressedPointer === event.pointerId;
+        const button = event.target.closest(practiceButtons);
         pressedPointer = null;
-        if (!button.contains(event.target)) return;
-        if (startedOnPage && pressedOnButton) {
-            handledRelease = true;
-            if (button.contains(document.elementFromPoint(event.clientX, event.clientY))) submit();
-        } else if (!startedOnPage && event.pointerType === 'mouse') {
+        if (button && startedOnPage && button === pressedButton) {
+            if (button.contains(document.elementFromPoint(event.clientX, event.clientY))) activate(button);
+        } else if (button && !startedOnPage && event.pointerType === 'mouse') {
             earlyRelease = event;
         }
+        pressedButton = null;
     });
 
-    // 포인터로 이미 제출한 경우에만 뒤따르는 기본 클릭을 건너뛴다.
-    button.addEventListener('click', event => {
-        if (handledRelease && event.detail > 0) event.preventDefault();
-        handledRelease = false;
+    // 포인터로 처리한 동작만 건너뛰고 키보드와 코드로 발생한 클릭은 유지합니다.
+    document.addEventListener('click', event => {
+        if (event.detail === 0) return;
+        if (handledTarget && handledTarget.contains(event.target)) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        handledTarget = null;
         earlyRelease = null;
-    });
+    }, true);
     document.addEventListener('pointercancel', () => {
         earlyRelease = null;
         pressedPointer = null;
+        pressedButton = null;
     });
-});
+}

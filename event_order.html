@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#92a8d1">
     <title>스마트 피자 주문서 | 최지한</title>
     <link rel="stylesheet" href="style.css">
+    <script src="focus.js" defer></script>
     <script src="practice-submit.js" defer></script>
 </head>
 
@@ -23,6 +24,11 @@
             <a href="projects.html#week14">← 14주차 실습</a>
             <h1 class="page-title">스마트 피자 주문서</h1>
             <form id="pizza-order">
+                <fieldset>
+                    <legend><label for="addr">배달 주소</label></legend>
+                    <input type="text" id="addr" autocomplete="street-address" placeholder="주소를 입력하세요" aria-describedby="addr-error">
+                    <small id="addr-error" hidden>배달받으실 주소를 입력해 주세요.</small>
+                </fieldset>
                 <fieldset>
                     <legend>메뉴 선택</legend>
                     <div class="menu-row">
@@ -42,11 +48,18 @@
                         <label><input type="number" class="menu-qty" min="1" value="1" aria-label="콜라 1.25L 수량"> 개</label>
                     </div>
                 </fieldset>
-                <label for="addr">배달 주소</label>
-                <input type="text" id="addr" autocomplete="street-address" placeholder="주소를 입력하세요" aria-describedby="addr-error">
-                <small id="addr-error" hidden>배달 받으실 주소를 입력해 주세요.</small>
-                <p>주문 합계 <strong><output id="total">0</output>원</strong></p>
-                <div>
+                <div class="pizza-summary">
+                    <p>배달비 <strong><span id="delivery-fee"></span>원</strong></p>
+                    <button id="club-ad" type="button">
+                        <span>
+                            <small><b>광고</b> 배민클럽 · 지금 가입하면 10만 원 절약!</small>
+                            배민클럽가입해야<em>배달비무료!</em>
+                        </span>
+                        <span aria-hidden="true">🛵</span>
+                    </button>
+                    <p>주문 합계 <strong><output id="total">0</output>원</strong></p>
+                </div>
+                <div class="pizza-actions">
                     <button class="button dark" type="submit">주문하기</button>
                     <button class="button" type="reset">초기화</button>
                 </div>
@@ -60,11 +73,16 @@
         const form = document.getElementById("pizza-order");
         const addr = document.getElementById("addr");
         const total = document.getElementById("total");
+        const deliveryFee = 100000;
+        document.getElementById("delivery-fee").textContent = deliveryFee.toLocaleString("ko-KR");
+        document.getElementById("club-ad").addEventListener("click", function () {
+            alert("🎉 축하합니다! 10만 원을 아끼는 방법을 찾으셨습니다!\n\n직접 가지러 오세요.");
+        });
         const checks = form.querySelectorAll(".menu-check");
         const qtys = form.querySelectorAll(".menu-qty");
 
         function recalc() {
-            let sum = 0;
+            let sum = form.querySelector(".menu-check:checked") ? deliveryFee : 0;
             let valid = true;
             for (let i = 0; i < checks.length; i++) {
                 const qty = qtys[i];
@@ -200,7 +218,7 @@
         const orderButton = form.querySelector('button[type="submit"]');
         form.addEventListener("pointerdown", function (event) {
             // 클릭 전에 입력창이 포커스를 잃으면 오류 문구나 키보드 때문에 버튼이 이동할 수 있다.
-            if (event.button === 0 && event.target.closest('button[type="reset"]') &&
+            if (event.button === 0 && event.target.closest('button[type="reset"], #club-ad') &&
                 document.activeElement.matches("#addr, .menu-qty")) {
                 event.preventDefault();
             }

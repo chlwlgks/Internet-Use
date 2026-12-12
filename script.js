@@ -113,16 +113,27 @@ const randomForm = document.querySelector('#random-form');
 if (randomForm) {
   const input = document.querySelector('#random-items');
   let drawCount = 0;
+  let timer = null;
+  const drawButton = randomForm.querySelector('button');
+  function stopDraw() {
+    clearTimeout(timer);
+    timer = null;
+    drawButton.disabled = false;
+    result.parentElement.removeAttribute('aria-busy');
+    result.classList.remove('rolling');
+  }
   const result = document.querySelector('#random-value');
   const description = document.querySelector('#random-description');
   input.addEventListener('input', () => {
     input.setCustomValidity('');
+    stopDraw();
     result.textContent = '뽑기 결과';
     description.textContent = '';
   });
   randomForm.addEventListener('submit', event => {
     event.preventDefault();
 
+    if (timer !== null) return;
     // 1. prompt() 대신 화면의 입력란에서 문자열을 가져옵니다.
     let inputString = input.value;
 
@@ -150,9 +161,30 @@ if (randomForm) {
     let choice = items[index].trim();
 
     // 4. document.write() 대신 결과 영역에 텍스트로 출력합니다.
-    result.textContent = choice;
-    drawCount += 1;
-    description.textContent = drawCount +
-      '번째 뽑기 · ' + items.length + '개 중 선택했습니다. 다시 뽑으면 같은 항목이 나올 수도 있어요.';
+    function finishDraw() {
+      result.textContent = choice;
+      drawCount += 1;
+      description.textContent = drawCount +
+        '번째 뽑기 · ' + items.length + '개 중 선택했습니다. 다시 뽑으면 같은 항목이 나올 수도 있어요.';
+      stopDraw();
+    }
+
+    if (items.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishDraw();
+      return;
+    }
+
+    // 추첨 결과는 한 번만 정하고, 화면에 보이는 후보만 점차 느리게 바꿉니다.
+    drawButton.disabled = true;
+    result.parentElement.setAttribute('aria-busy', 'true');
+    result.classList.add('rolling');
+    description.textContent = '뽑는 중…';
+    let frame = 0;
+    function roll() {
+      result.textContent = items[frame % items.length];
+      frame++;
+      timer = setTimeout(frame < 10 ? roll : finishDraw, 45 + frame * 10);
+    }
+    roll();
   });
 }
